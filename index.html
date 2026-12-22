@@ -216,7 +216,7 @@ function drawHero(g, p, t) {
   // 前の腕
   g.fillStyle = shirt; g.beginPath(); g.ellipse(4.7, up ? -9.6 : -8.3, 1.5, 2.2, up ? -0.6 : -0.25, 0, 6.3); g.fill(); g.fillStyle = glove; g.beginPath(); g.arc(5.3 - aSw * 0.5, up ? -13 : -6.1 + Math.abs(aSw) * 0.2, 1.5, 0, 6.3); g.fill(); g.stroke();
   // 頭（ホーム画面のキャラ）
-  const hh = 23.2, hw = imgOk(IM.head) ? hh * IM.head.naturalWidth / IM.head.naturalHeight : hh, bob = run ? Math.abs(Math.sin(ph)) * -0.5 : 0, hb = -6.2 + bob, ang = dead ? 0.35 : (run ? Math.sin(ph) * 0.04 : 0);
+  const hh = 23.2, hw = imgOk(IM.head) ? hh * IM.head.naturalWidth / IM.head.naturalHeight : hh, bob = run ? Math.abs(Math.sin(ph)) * -0.5 : 0, hb = -9.6 + bob, ang = dead ? 0.35 : (run ? Math.sin(ph) * 0.04 : 0);
   g.save(); g.translate(0, hb); g.rotate(ang);
   if (imgOk(IM.head)) g.drawImage(IM.head, -hw / 2, -hh, hw, hh); else { g.fillStyle = '#2a6ad8'; g.beginPath(); g.arc(0, -hh / 2, hh / 2, 0, 6.3); g.fill(); }
   if (big) { g.fillStyle = '#ffc93a'; g.strokeStyle = '#a8740a'; g.lineWidth = 0.5; g.beginPath(); g.arc(0, -hh + 3.6, 7.6, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); rrp(g, -9.4, -hh + 2.8, 18.8, 2.6, 1.2); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-2.8, -hh - 1.4, 2.6, 1.2, -0.5, 0, 6.3); g.fill(); }
@@ -327,12 +327,12 @@ window.addEventListener('touchstart', () => { if (!TOUCH) { TOUCH = true; layout
 /* ---------- ゲーム状態 */
 const G = { state: 'title', L: null, P: null, en: [], items: [], plats: [], parts: [], pops: [], bumps: [], cam: 0, time: 0, score: 0, coins: 0, lives: 3, left: 200, chain: 0, checked: false, log: { falls: 0, hits: 0, time: 0 }, flagT: 0, paused: false, endT: 0 };
 const inp = { left: false, right: false, jump: false, run: false, jumpPressed: false };
-function mkPlayer(x, y) { return { x, y, w: 12, h: 30, vx: 0, vy: 0, onGround: false, face: 1, big: false, inv: 0, coyote: 0, buffer: 0, jumpHold: false, dist: 0, skid: false, state: 'play', ride: null }; }
+function mkPlayer(x, y) { return { x, y, w: 12, h: 34, vx: 0, vy: 0, onGround: false, face: 1, big: false, inv: 0, coyote: 0, buffer: 0, jumpHold: false, dist: 0, skid: false, state: 'play', ride: null }; }
 const ESZ = { walker: [24, 44], bee: [26, 44] };
 function spawnEnemies() { G.en = G.L.ens.map(s => { const ty = s.type === 'bee' ? 'bee' : 'walker', [w, h] = ESZ[ty]; return { type: ty, x: s.x, y: s.type === 'bee' ? s.y : (Math.floor(s.y / TS) + 1) * TS - h, w, h, vx: 0, vy: 0, dir: -1, t: Math.random() * 3, dead: false, squash: false, mode: 'walk', y0: s.y, active: false, kickT: 0, flip: false }; }); }
 function startLevel(spawnX) {
   G.L = buildLevel(); G.items = []; G.parts = []; G.pops = []; G.bumps = []; G.plats = G.L.plats.map(p => Object.assign({}, p, { dx: 0 })); spawnEnemies();
-  const x = spawnX !== undefined ? spawnX : 3 * TS; G.P = mkPlayer(x, 12 * TS - 30); G.P.inv = 2.2; G.en = G.en.filter(e => e.x < x - 60 || e.x > x + 170); G.cam = Math.max(0, x - CAMX); G.left = 200; G.chain = 0; G.state = 'play'; G.flagT = 0; G.endT = 0; G.slideY = 0;
+  const x = spawnX !== undefined ? spawnX : 3 * TS; G.P = mkPlayer(x, 12 * TS - 34); G.P.inv = 2.2; G.en = G.en.filter(e => e.x < x - 60 || e.x > x + 170); G.cam = Math.max(0, x - CAMX); G.left = 200; G.chain = 0; G.state = 'play'; G.flagT = 0; G.endT = 0; G.slideY = 0; G.rainOn = false; G.rainT = 0; G.banner = 0;
 }
 function newGame() { G.score = 0; G.coins = 0; G.lives = 3; G.checked = false; G.log = { falls: 0, hits: 0, time: 0 }; startLevel(); MUS.on = true; MUS.step = 0; }
 const pop = (x, y, text, col) => G.pops.push({ x, y, text, t: 0, col: col || '#fff' });
@@ -352,7 +352,7 @@ function knockAbove(c, r) { for (const e of G.en) { if (e.dead || e.squash) cont
 /* ---------- 被弾・ミス */
 function hurt(cause) {
   const P = G.P; if (P.inv > 0 || P.state !== 'play') return;
-  if (P.big) { P.big = false; P.y += 12; P.h = 30; P.inv = PHY.invul; SFX.hurt(); G.log.hits++; burst(P.x + 6, P.y, 'spark', 10, '#ffd23a'); pop(P.x, P.y - 10, 'ヘルメット ダメージ！', '#ffb0a0'); }
+  if (P.big) { P.big = false; P.y += 12; P.h = 34; P.inv = PHY.invul; SFX.hurt(); G.log.hits++; burst(P.x + 6, P.y, 'spark', 10, '#ffd23a'); pop(P.x, P.y - 10, 'ヘルメット ダメージ！', '#ffb0a0'); }
   else die(cause || 'hit');
 }
 function die(cause) {
@@ -417,7 +417,7 @@ function updateItems(dt) {
     if (it.rise < 12) { it.rise += 26 * dt; it.y = it.r * TS - Math.min(it.rise, 12); if (it.rise >= 12) { it.y = it.r * TS - 12; it.vx = 50; } continue; }
     it.vy = Math.min(PHY.vmax, it.vy + PHY.gFall * dt); moveX(L, it, it.vx * dt); if (it.hitWall) it.vx = it.vx === 0 ? 50 : -Math.sign(it.vx || 1) * 50; if (!it.vx) it.vx = 50; moveY(L, it, it.vy * dt); if (it.y > VH + 30) { G.items.splice(i, 1); continue; }
     if (P.state === 'play' && overlap(P, it)) {
-      if (it.kind === 'helmet') { if (!P.big) { P.big = true; P.y -= 12; P.h = 42; SFX.power(); addScore(1000); pop(P.x, P.y - 4, 'ヘルメット ゲット！', '#ffe08a'); burst(P.x + 6, P.y + 10, 'spark', 14, '#ffd23a'); } else { addScore(1000); SFX.power(); pop(P.x, P.y - 4, '+1000', '#ffe08a'); } }
+      if (it.kind === 'helmet') { if (!P.big) { P.big = true; P.y -= 12; P.h = 46; SFX.power(); addScore(1000); pop(P.x, P.y - 4, 'ヘルメット ゲット！', '#ffe08a'); burst(P.x + 6, P.y + 10, 'spark', 14, '#ffd23a'); } else { addScore(1000); SFX.power(); pop(P.x, P.y - 4, '+1000', '#ffe08a'); } }
       else { G.lives++; SFX.oneup(); pop(P.x, P.y - 4, '1UP', '#9bffb0'); } G.items.splice(i, 1);
     }
   }
@@ -438,11 +438,26 @@ function updateFlag(dt) {
   else if (P.state === 'walk') { P.vy = Math.min(PHY.vmax, P.vy + PHY.gFall * dt); moveX(L, P, 58 * dt); moveY(L, P, P.vy * dt); P.dist += 58 * dt; if (P.x > L.castleC * TS + 54) { P.state = 'in'; G.endT = 0; } }
   else if (P.state === 'in') { G.endT += dt; if (G.left > 0 && G.endT > 0.3) { const d = Math.min(G.left, Math.ceil(60 * dt)); G.left -= d; addScore(d * 50); if (Math.random() < 0.4) SFX.tick(); } if (G.left <= 0 && G.endT > 1.6) { G.state = 'clear'; SFX.clear(); showClear(); } }
 }
+function updateRain(dt) {
+  const P = G.P, L = G.L; if (P.state !== 'play') return;
+  const x0 = 146 * TS, x1 = 183 * TS;
+  if (!G.rainOn) { if (P.x > x0 && P.x < x1) { G.rainOn = true; G.rainT = 0.3; G.banner = 2.6; SFX.power(); } return; }
+  if (P.x > x1) return;
+  G.rainT -= dt; if (G.rainT > 0) return; G.rainT = 0.32 + Math.random() * 0.22;
+  if (G.en.filter(e => !e.dead && !e.squash && e.x > G.cam - 40 && e.x < G.cam + VW + 40).length >= 10) return;
+  for (let k = 0; k < 8; k++) {
+    const x = G.cam + 12 + Math.random() * (VW - 48); if (Math.abs(x + 12 - (P.x + P.w / 2)) < 60) continue;
+    const c0 = Math.floor(x / TS), c1 = Math.floor((x + 24) / TS); let ok = true;
+    for (let c = c0; c <= c1; c++) { if (!SOLID[tileAt(L, c, 12)]) ok = false; for (let r = 0; r <= 11; r++) if (tileAt(L, c, r) !== T_AIR) ok = false; }
+    if (!ok) continue;
+    G.en.push({ type: 'walker', x, y: YT - 50, w: 24, h: 44, vx: 0, vy: 0, dir: -1, t: Math.random() * 3, dead: false, squash: false, mode: 'walk', y0: 0, active: true, kickT: 0, flip: false }); break;
+  }
+}
 function update(dt) {
-  G.time += dt;
+  G.time += dt; if (G.banner > 0) G.banner -= dt;
   if (G.state === 'play') {
     G.timeAcc = (G.timeAcc || 0) + dt; if (G.timeAcc >= 1) { G.timeAcc -= 1; G.left--; if (G.left <= 0) { G.left = 0; die('time'); } }
-    updatePlats(dt); updatePlayer(dt); if (G.state === 'play') { updateEnemies(dt); updateItems(dt); collectCoins(); checkpoints(); }
+    updatePlats(dt); updatePlayer(dt); if (G.state === 'play') { updateEnemies(dt); updateItems(dt); collectCoins(); checkpoints(); updateRain(dt); }
     const tx = G.P.x - CAMX; if (tx > G.cam) G.cam = tx; G.cam = clamp(G.cam, 0, COLS * TS - VW);
     if (G.P.x < G.cam) { G.P.x = G.cam; if (G.P.vx < 0) G.P.vx = 0; }
   } else if (G.state === 'dying') {
@@ -494,6 +509,7 @@ function render() {
   outlineText(g, 'コイン', 52, hy, 6, '#ffe9a8'); g.save(); g.translate(52, hy + 1.6); g.scale(0.58, 0.58); drawCoin(g, 0, 0, t, 0); g.restore(); outlineText(g, '×' + String(G.coins).padStart(2, '0'), 63, hy + 9, 8.5, '#fff');
   outlineText(g, 'ライフ', 88, hy, 6, '#ffe9a8'); outlineText(g, '♥×' + G.lives, 88, hy + 9, 8.5, '#ff9ab0');
   outlineText(g, 'のこり', 138, hy, 6, '#ffe9a8', 'right'); outlineText(g, String(G.left).padStart(3, '0'), 138, hy + 9, 8.5, G.left < 30 ? '#ff8a7a' : '#fff', 'right');
+  if (G.banner > 0) { g.globalAlpha = clamp(G.banner, 0, 1); outlineText(g, 'クリボー大量発生！！', VW / 2, YT + 68, 14, '#ff8a7a', 'center'); g.globalAlpha = 1; }
   if (G.state === 'dying') { g.fillStyle = 'rgba(0,0,0,' + clamp((G.endT - 1.6) / 0.6, 0, 0.7) + ')'; g.fillRect(0, YT, VW, YB - YT); }
   g.restore();
 }
