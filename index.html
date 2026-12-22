@@ -100,7 +100,7 @@ function buildLevel() {
   decor.push({ k: 'sign', c: 4 }, { k: 'bush', c: 9 }, { k: 'flower', c: 13 }, { k: 'bush', c: 33 }, { k: 'sign2', c: 52 }, { k: 'flower', c: 61 });
   item(12, 8, 'coin', 1); brick(18, 18, 8); item(19, 8, 'coin', 1); item(20, 8, 'helmet'); item(21, 8, 'coin', 1); brick(22, 22, 8); item(20, 4, 'coin', 3);
   pipe(28, 2); pipe(38, 3); pipe(46, 4); pipe(57, 4);
-  en('walker', 24); en('walker', 34); en('walker', 42); en('walker', 43); en('walker', 52);
+  en('walker', 24); en('walker', 34); en('walker', 42); en('walker', 44); en('walker', 52);
   coins(14, 16, 6); arc(30, 36, 8);
   // ---- 2：穴その1とレンガ
   coins(68, 72, 7); en('dango', 78); brick(76, 76, 8); item(77, 8, 'coin', 1); brick(78, 78, 8); item(79, 8, 'coin', 1); brick(80, 80, 8); item(81, 8, 'helmet'); brick(82, 82, 8);
@@ -112,7 +112,7 @@ function buildLevel() {
   plank(114, 116, 9); plank(120, 122, 8); plank(126, 128, 9); plank(132, 134, 8);
   coins(114, 116, 7); coins(120, 122, 6); coins(126, 128, 7); coins(132, 134, 6); coins(117, 119, 8); coins(123, 125, 7); coins(129, 131, 8);
   plats.push({ x: 117 * TS, y: 10 * TS, w: 48, h: 7, x0: 116 * TS, x1: 127 * TS, vx: 34, dir: 1 });
-  ens.push({ type: 'bee', x: 119 * TS, y: 6 * TS }, { type: 'bee', x: 129 * TS, y: 5 * TS });
+  ens.push({ type: 'bee', x: 119 * TS, y: 3 * TS }, { type: 'bee', x: 129 * TS, y: 2 * TS });
   // ---- 5：敵のかたまり
   pipe(142, 2); pipe(163, 3); en('walker', 147); en('walker', 149); en('spiky', 153); en('dango', 158); en('walker', 160); en('walker', 170); en('spiky', 172);
   brick(165, 165, 8); item(166, 8, 'coin', 1); brick(167, 167, 8); item(168, 8, 'coin', 1); brick(169, 169, 8);
@@ -320,7 +320,7 @@ function layout() {
   const bw = document.body.clientWidth || 400, bh = document.body.clientHeight || 800;
   SW = Math.max(240, Math.min(bw, Math.round(bh * 0.6))); SH = bh; PORT = true; DPR = Math.min(window.devicePixelRatio || 1, 2.5);
   stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; cv.width = Math.max(1, Math.round(SW * DPR)); cv.height = Math.max(1, Math.round(SH * DPR));
-  const sc = SW / VW, gy = Math.round(SH * 0.62); AH = SH; YT = VH - gy / sc; YB = VH + (SH - gy) / sc + 2; OX = 0; OY = 0; K = sc * DPR; buildAtlas(K); buildBg(K);
+  const sc = SW / VW, gy = Math.round(SH * 0.85); AH = SH; YT = VH - gy / sc; YB = VH + (SH - gy) / sc + 2; OX = 0; OY = 0; K = sc * DPR; buildAtlas(K); buildBg(K);
   stage.classList.add('touch'); $('#ctl').classList.remove('hidden'); titleFit();
 }
 window.addEventListener('touchstart', () => { if (!TOUCH) { TOUCH = true; layout(); } }, { passive: true, once: true });
@@ -328,11 +328,11 @@ window.addEventListener('touchstart', () => { if (!TOUCH) { TOUCH = true; layout
 const G = { state: 'title', L: null, P: null, en: [], items: [], plats: [], parts: [], pops: [], bumps: [], cam: 0, time: 0, score: 0, coins: 0, lives: 3, left: 200, chain: 0, checked: false, log: { falls: 0, hits: 0, time: 0 }, flagT: 0, paused: false, endT: 0 };
 const inp = { left: false, right: false, jump: false, run: false, jumpPressed: false };
 function mkPlayer(x, y) { return { x, y, w: 12, h: 30, vx: 0, vy: 0, onGround: false, face: 1, big: false, inv: 0, coyote: 0, buffer: 0, jumpHold: false, dist: 0, skid: false, state: 'play', ride: null }; }
-const ESZ = { walker: [12, 22], bee: [13, 22] };
+const ESZ = { walker: [24, 44], bee: [26, 44] };
 function spawnEnemies() { G.en = G.L.ens.map(s => { const ty = s.type === 'bee' ? 'bee' : 'walker', [w, h] = ESZ[ty]; return { type: ty, x: s.x, y: s.type === 'bee' ? s.y : (Math.floor(s.y / TS) + 1) * TS - h, w, h, vx: 0, vy: 0, dir: -1, t: Math.random() * 3, dead: false, squash: false, mode: 'walk', y0: s.y, active: false, kickT: 0, flip: false }; }); }
 function startLevel(spawnX) {
   G.L = buildLevel(); G.items = []; G.parts = []; G.pops = []; G.bumps = []; G.plats = G.L.plats.map(p => Object.assign({}, p, { dx: 0 })); spawnEnemies();
-  const x = spawnX !== undefined ? spawnX : 3 * TS; G.P = mkPlayer(x, 12 * TS - 30); G.cam = Math.max(0, x - CAMX); G.left = 200; G.chain = 0; G.state = 'play'; G.flagT = 0; G.endT = 0; G.slideY = 0;
+  const x = spawnX !== undefined ? spawnX : 3 * TS; G.P = mkPlayer(x, 12 * TS - 30); G.P.inv = 2.2; G.en = G.en.filter(e => e.x < x - 60 || e.x > x + 170); G.cam = Math.max(0, x - CAMX); G.left = 200; G.chain = 0; G.state = 'play'; G.flagT = 0; G.endT = 0; G.slideY = 0;
 }
 function newGame() { G.score = 0; G.coins = 0; G.lives = 3; G.checked = false; G.log = { falls: 0, hits: 0, time: 0 }; startLevel(); MUS.on = true; MUS.step = 0; }
 const pop = (x, y, text, col) => G.pops.push({ x, y, text, t: 0, col: col || '#fff' });
@@ -463,7 +463,7 @@ function render() {
   const sky = g.createLinearGradient(0, YT, 0, VH); sky.addColorStop(0, '#4fb0ff'); sky.addColorStop(0.7, '#a8dcff'); sky.addColorStop(1, '#e4f6ff'); g.fillStyle = sky; g.fillRect(0, YT, VW, VH - YT);
   const sg = g.createRadialGradient(VW * 0.82, YT + 30, 4, VW * 0.82, YT + 30, 120); sg.addColorStop(0, 'rgba(255,255,230,.9)'); sg.addColorStop(1, 'rgba(255,255,230,0)'); g.fillStyle = sg; g.fillRect(0, YT, VW, VH - YT);
   { const vg = g.createLinearGradient(0, VH, 0, YB); vg.addColorStop(0, '#2a4170'); vg.addColorStop(1, '#0c1226'); g.fillStyle = vg; g.fillRect(0, VH - 1, VW, YB - VH + 2); }
-  for (let i = 0; i < 6; i++) { const w = VW + 160, x = (((i * 150 - cam * 0.2 - t * 5) % w) + w) % w - 80; drawCloud(g, x, YT + 50 + (i % 3) * 26, 0.8 + (i % 2) * 0.3); }
+  for (let i = 0; i < 9; i++) { const w = VW + 160, f = 0.1 + (i % 3) * 0.06, x = (((i * 97 - cam * f - t * (3 + (i % 3) * 2)) % w) + w) % w - 80, top = YT + 40, span = Math.max(30, 95 - top); drawCloud(g, x, top + ((i * 5) % 9) / 8 * span, 0.7 + (i % 3) * 0.22); }
   const lay = (img, w, f) => { const off = -((cam * f) % w); for (let x = off; x < VW; x += w) g.drawImage(img, x, 0, w, VH); };
   lay(BGL.far, 640, 0.2); lay(BGL.mid, 480, 0.45);
   g.save(); g.translate(-cam, 0);
