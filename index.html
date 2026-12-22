@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>SUPER YUJIN</title>
-<meta name="claude:search" content="スマホ縦持ちで遊ぶ横スクロールアクション「SUPER YUJIN」。青いアフロの主人公で、走ってジャンプして、短髪の顔のクリボーを踏んで、コインを集めてゴールをめざす。画面を下から上へスワイプ（スクロール）してもジャンプできる。ホーム画面、メニュー、支援つき。マリオ風のゲーム。">
+<meta name="claude:search" content="スマホ縦持ちで遊ぶ横スクロールアクション「SUPER YUJIN」。青いアフロの主人公で、走ってジャンプして、短髪の顔のキビシを踏んで、コインを集めてゴールをめざす。画面を下から上へスワイプ（スクロール）してもジャンプできる。ホーム画面、メニュー、支援つき。マリオ風のゲーム。">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -67,7 +67,7 @@ body.ontitle #top,body.ontitle #ctl{display:none!important}
 </head>
 <body>
 <div id="stage">
-  <canvas id="cv" role="img" aria-label="青いアフロの主人公が、横スクロールのステージを走って、ジャンプして、クリボーを踏んで、ゴールをめざすアクションゲーム"></canvas>
+  <canvas id="cv" role="img" aria-label="青いアフロの主人公が、横スクロールのステージを走って、ジャンプして、キビシを踏んで、ゴールをめざすアクションゲーム"></canvas>
   <div id="title" class="hidden"><div id="tw"><img id="timg" alt="SUPER YUJIN　GAME START" src=""><button type="button" class="tb" id="tStart" aria-label="ゲームスタート"></button><button type="button" class="tb" id="tMenu" aria-label="メニュー"></button><button type="button" class="tb" id="tSupport" aria-label="支援"></button></div></div>
   <div id="top"><button type="button" class="sb" id="bSnd" aria-label="サウンドの切り替え">♪</button><button type="button" class="sb" id="bPause" aria-label="一時停止">Ⅱ</button></div>
   <div id="ctl"><div id="tp" class="hidden"><i class="r"></i><i class="d"></i></div><div id="hint">親指を左右にずらして移動／上へはじいてジャンプ</div></div>
@@ -112,7 +112,7 @@ function buildLevel() {
   plank(114, 116, 9); plank(120, 122, 8); plank(126, 128, 9); plank(132, 134, 8);
   coins(114, 116, 7); coins(120, 122, 6); coins(126, 128, 7); coins(132, 134, 6); coins(117, 119, 8); coins(123, 125, 7); coins(129, 131, 8);
   plats.push({ x: 117 * TS, y: 10 * TS, w: 48, h: 7, x0: 116 * TS, x1: 127 * TS, vx: 34, dir: 1 });
-  ens.push({ type: 'bee', x: 119 * TS, y: 3 * TS }, { type: 'bee', x: 129 * TS, y: 2 * TS });
+  ens.push({ type: 'bee', x: 119 * TS, y: 3 * TS });
   // ---- 5：敵のかたまり
   pipe(142, 2); pipe(163, 3); en('walker', 147); en('walker', 149); en('spiky', 153); en('dango', 158); en('walker', 160); en('walker', 170); en('spiky', 172);
   brick(165, 165, 8); item(166, 8, 'coin', 1); brick(167, 167, 8); item(168, 8, 'coin', 1); brick(169, 169, 8);
@@ -440,17 +440,14 @@ function updateFlag(dt) {
 }
 function updateRain(dt) {
   const P = G.P, L = G.L; if (P.state !== 'play') return;
-  const x0 = 146 * TS, x1 = 183 * TS;
+  const s0 = 176 * TS, s1 = 184 * TS, x0 = 168 * TS, x1 = s1;   // 最後の階段
   if (!G.rainOn) { if (P.x > x0 && P.x < x1) { G.rainOn = true; G.rainT = 0.3; G.banner = 2.6; SFX.power(); } return; }
   if (P.x > x1) return;
   G.rainT -= dt; if (G.rainT > 0) return; G.rainT = 0.32 + Math.random() * 0.22;
   if (G.en.filter(e => !e.dead && !e.squash && e.x > G.cam - 40 && e.x < G.cam + VW + 40).length >= 10) return;
   for (let k = 0; k < 8; k++) {
-    const x = G.cam + 12 + Math.random() * (VW - 48); if (Math.abs(x + 12 - (P.x + P.w / 2)) < 60) continue;
-    const c0 = Math.floor(x / TS), c1 = Math.floor((x + 24) / TS); let ok = true;
-    for (let c = c0; c <= c1; c++) { if (!SOLID[tileAt(L, c, 12)]) ok = false; for (let r = 0; r <= 11; r++) if (tileAt(L, c, r) !== T_AIR) ok = false; }
-    if (!ok) continue;
-    G.en.push({ type: 'walker', x, y: YT - 50, w: 24, h: 44, vx: 0, vy: 0, dir: -1, t: Math.random() * 3, dead: false, squash: false, mode: 'walk', y0: 0, active: true, kickT: 0, flip: false }); break;
+    const x = s0 + Math.random() * (s1 - s0 - 24); if (x < G.cam || x > G.cam + VW + 16) continue; if (Math.abs(x + 12 - (P.x + P.w / 2)) < 60) continue;
+        G.en.push({ type: 'walker', x, y: YT - 50, w: 24, h: 44, vx: 0, vy: 0, dir: -1, t: Math.random() * 3, dead: false, squash: false, mode: 'walk', y0: 0, active: true, kickT: 0, flip: false }); break;
   }
 }
 function update(dt) {
@@ -509,7 +506,7 @@ function render() {
   outlineText(g, 'コイン', 52, hy, 6, '#ffe9a8'); g.save(); g.translate(52, hy + 1.6); g.scale(0.58, 0.58); drawCoin(g, 0, 0, t, 0); g.restore(); outlineText(g, '×' + String(G.coins).padStart(2, '0'), 63, hy + 9, 8.5, '#fff');
   outlineText(g, 'ライフ', 88, hy, 6, '#ffe9a8'); outlineText(g, '♥×' + G.lives, 88, hy + 9, 8.5, '#ff9ab0');
   outlineText(g, 'のこり', 138, hy, 6, '#ffe9a8', 'right'); outlineText(g, String(G.left).padStart(3, '0'), 138, hy + 9, 8.5, G.left < 30 ? '#ff8a7a' : '#fff', 'right');
-  if (G.banner > 0) { g.globalAlpha = clamp(G.banner, 0, 1); outlineText(g, 'クリボー大量発生！！', VW / 2, YT + 68, 14, '#ff8a7a', 'center'); g.globalAlpha = 1; }
+  if (G.banner > 0) { g.globalAlpha = clamp(G.banner, 0, 1); outlineText(g, 'キビシ大量発生！！', VW / 2, YT + 68, 14, '#ff8a7a', 'center'); g.globalAlpha = 1; }
   if (G.state === 'dying') { g.fillStyle = 'rgba(0,0,0,' + clamp((G.endT - 1.6) / 0.6, 0, 0.7) + ')'; g.fillRect(0, YT, VW, YB - YT); }
   g.restore();
 }
@@ -525,7 +522,7 @@ function showOver() { try { localStorage.setItem(BEST_KEY, String(best)); } catc
 function showTitle() { G.state = 'title'; MUS.on = false; startLevel(); G.state = 'title'; hideOv(); $('#title').classList.remove('hidden'); document.body.classList.add('ontitle'); titleFit(); }
 let cheer = 0; try { cheer = parseInt(localStorage.getItem(BEST_KEY + '-cheer') || '0', 10) || 0; } catch (e) { /* ignore */ }
 function showMenu() { showOv('<h2>メニュー</h2><div class="note">ベストスコア　<b>' + best + '</b></div><div class="row"><button type="button" class="btn sub" data-a="how">あそびかた</button><button type="button" class="btn sub" data-a="snd">サウンド：' + (soundOn ? 'ON' : 'OFF') + '</button><button type="button" class="btn" data-a="close">とじる</button></div>'); }
-function showHow() { showOv('<h2>あそびかた</h2><p style="text-align:left;font-size:13px"><b>片手でOK！</b> 画面のどこでも、親指をおいて操作します<br><b>うごく</b>　親指を左右にずらす<br><b>ダッシュ</b>　大きくずらす<br><b>ジャンプ</b>　親指を上へはじく（スクロール）か、ちょんとタップ。強くはじくほど高く飛ぶ<br>クリボーは<b>上から踏む</b>とやっつけられる<br><b>ヘルメット</b>を取ると、1回だけ守ってくれる<br>パソコン：←→ うごく／スペース ジャンプ／Shift ダッシュ／マウスホイールでもジャンプ</p><div class="row"><button type="button" class="btn" data-a="menu">もどる</button></div>'); }
+function showHow() { showOv('<h2>あそびかた</h2><p style="text-align:left;font-size:13px"><b>片手でOK！</b> 画面のどこでも、親指をおいて操作します<br><b>うごく</b>　親指を左右にずらす<br><b>ダッシュ</b>　大きくずらす<br><b>ジャンプ</b>　親指を上へはじく（スクロール）か、ちょんとタップ。強くはじくほど高く飛ぶ<br>キビシは<b>上から踏む</b>とやっつけられる<br><b>ヘルメット</b>を取ると、1回だけ守ってくれる<br>パソコン：←→ うごく／スペース ジャンプ／Shift ダッシュ／マウスホイールでもジャンプ</p><div class="row"><button type="button" class="btn" data-a="menu">もどる</button></div>'); }
 function showSupport() { showOv('<h2>支援</h2><p>遊んでくれてありがとう！<br>ハートをタップして、ユージンを応援しよう。</p><div class="big">♥ ' + cheer + '</div><div class="row"><button type="button" class="btn" data-a="cheer">♥ 応援する</button><button type="button" class="btn sub" data-a="share">友だちに教える</button><button type="button" class="btn sub" data-a="close">とじる</button></div>'); }
 let hintT = 0;
 function start() { const h = $('#hint'); h.classList.remove('fade'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.add('fade'), 7000); initAudio(); hideOv(); $('#title').classList.add('hidden'); document.body.classList.remove('ontitle'); G.paused = false; newGame(); }
