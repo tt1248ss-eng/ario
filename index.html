@@ -217,7 +217,6 @@ function drawKid(g, d, x, gy, t) {
   const base = KIDIM[d.i]; if (!imgOk(base)) return; const im = kidImg(d.i, G.L && G.L.theme), H = KIDH[d.i] * (d.s || 1), W = H * base.naturalWidth / base.naturalHeight;
   g.fillStyle = 'rgba(20,20,20,.28)'; g.beginPath(); g.ellipse(x + W / 2, gy - 0.5, W * 0.5, 2.4, 0, 0, 6.3); g.fill();
   g.save(); g.translate(x + W / 2, gy - 0.5); g.scale(d.f ? -1 : 1, 1 + Math.sin(t * 2.2 + d.c) * 0.014); g.drawImage(im, -W / 2, -H, W, H); g.restore();
-  if (d.first && !d.used && G.blinkT > 0) { const a = 0.65 + 0.35 * Math.sin(t * 12); g.save(); g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,228,92,' + a + ')'; g.strokeStyle = 'rgba(140,90,0,.8)'; g.lineWidth = 1.2; const sy = gy - H - 4 - Math.abs(Math.sin(t * 6)) * 3; g.strokeText('★', x + W / 2, sy); g.fillText('★', x + W / 2, sy); g.restore(); }
 }
 const FONT = '"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif';
 const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -679,7 +678,7 @@ function checkKidStar() {
   const P = G.P; if (P.state !== 'play' || !(G.blinkT > 0)) return;
   const d = G.L.decor.find(q => q.k === 'kid' && q.first); if (!d || d.used) return; const im = KIDIM[d.i]; if (!imgOk(im)) return;
   const H = KIDH[d.i], W = H * im.naturalWidth / im.naturalHeight;
-  if (overlap(P, { x: d.c * TS + 2, y: 12 * TS - H, w: W - 4, h: H })) { d.used = true; P.star = Infinity; G.starOn = true; SFX.power(); burst(P.x + 6, P.y + 10, 'spark', 16, '#ffe45c'); pop(P.x - 6, P.y - 12, '無敵！！', '#ffe45c'); G.banner = 2; G.bannerText = '★ 無敵！！ ★'; }
+  if (overlap(P, { x: d.c * TS + 2, y: 12 * TS - H, w: W - 4, h: H })) { d.used = true; P.star = Infinity; G.starOn = true; SFX.power(); burst(P.x + 6, P.y + 10, 'spark', 16, '#ffe45c'); }
 }
 function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 function updatePlayer(dt) {
@@ -858,7 +857,6 @@ function render() {
   outlineText(g, 'コイン', 52, hy, 6, '#ffe9a8'); g.save(); g.translate(52, hy + 1.6); g.scale(0.58, 0.58); drawCoin(g, 0, 0, t, 0); g.restore(); outlineText(g, '×' + String(G.coins).padStart(2, '0'), 63, hy + 9, 8.5, '#fff');
   outlineText(g, 'ライフ', 88, hy, 6, '#ffe9a8'); outlineText(g, '♥×' + G.lives, 88, hy + 9, 8.5, '#ff9ab0');
   outlineText(g, 'のこり', 138, hy, 6, '#ffe9a8', 'right'); outlineText(g, String(G.left).padStart(3, '0'), 138, hy + 9, 8.5, G.left < 30 ? '#ff8a7a' : '#fff', 'right');
-  if (G.P.star > 0) outlineText(g, (isFinite(G.P.star) ? '★ むてき ' + Math.ceil(G.P.star) : '★ むてき中 ★'), VW / 2, YT + 46, 8.5, 'hsl(' + (((G.time * 500) % 360) | 0) + ',100%,70%)', 'center');
   if (G.banner > 0) { g.globalAlpha = clamp(G.banner, 0, 1); outlineText(g, G.bannerText || 'キビシ大量発生！！', VW / 2, YT + 68, G.bannerText && G.bannerText.length > 9 ? 11 : 14, '#ff8a7a', 'center'); g.globalAlpha = 1; }
   if (G.boss && !G.boss.gone && G.state !== 'title') { const B = G.boss, bx = 24, by = hy + 20, bw = 144; outlineText(g, 'キビシ大魔王', VW / 2, by, 7, '#ffb09a', 'center'); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(bx, by + 5, bw, 7); for (let i = 0; i < 3; i++) { g.fillStyle = i < B.hp ? '#ff4a3a' : 'rgba(255,255,255,.12)'; g.fillRect(bx + 1 + i * (bw / 3), by + 6, bw / 3 - 2, 5); } g.strokeStyle = '#fff'; g.lineWidth = 0.6; g.strokeRect(bx, by + 5, bw, 7); }
   if (G.state === 'dying') { g.fillStyle = 'rgba(0,0,0,' + clamp((G.endT - 1.6) / 0.6, 0, 0.7) + ')'; g.fillRect(0, YT, VW, YB - YT); }
