@@ -674,11 +674,13 @@ function die(cause) {
   if (cause === 'fall') G.log.falls++; else if (cause === 'lava') G.log.lava = (G.log.lava || 0) + 1; else if (cause === 'time') G.log.time++; else G.log.hits++;
 }
 /* ---------- 更新 */
-function checkKidStar() {
-  const P = G.P; if (P.state !== 'play' || !(G.blinkT > 0)) return;
-  const d = G.L.decor.find(q => q.k === 'kid' && q.first); if (!d || d.used) return; const im = KIDIM[d.i]; if (!imgOk(im)) return;
-  const H = KIDH[d.i], W = H * im.naturalWidth / im.naturalHeight;
-  if (overlap(P, { x: d.c * TS + 2, y: 12 * TS - H, w: W - 4, h: H })) { d.used = true; P.star = Infinity; G.starOn = true; SFX.power(); burst(P.x + 6, P.y + 10, 'spark', 16, '#ffe45c'); }
+// 裏技：スタート直後の点滅中に、画面の1人目の子どもを指でタッチすると、ステージ中ずっと無敵
+function kidTap(e) {
+  const P = G.P; if (G.state !== 'play' || !P || P.state !== 'play' || !(G.blinkT > 0)) return false;
+  const d = G.L.decor.find(q => q.k === 'kid' && q.first); if (!d || d.used) return false; const im = KIDIM[d.i]; if (!imgOk(im)) return false;
+  const r = stage.getBoundingClientRect(), sc = r.width / VW, wx = (e.clientX - r.left) / sc + G.cam, wy = YT + (e.clientY - r.top) / sc, H = KIDH[d.i], W = H * im.naturalWidth / im.naturalHeight, pad = 8;
+  if (wx < d.c * TS - pad || wx > d.c * TS + W + pad || wy < 12 * TS - H - pad || wy > 12 * TS + pad) return false;
+  d.used = true; P.star = Infinity; G.starOn = true; SFX.power(); burst(d.c * TS + W / 2, 12 * TS - H / 2, 'spark', 16, '#ffe45c'); e.preventDefault(); return true;
 }
 function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 function updatePlayer(dt) {
@@ -799,7 +801,7 @@ function update(dt) {
   G.time += dt; if (G.banner > 0) G.banner -= dt; if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 1.6);
   if (G.state === 'play') {
     if (!G.arena) G.timeAcc = (G.timeAcc || 0) + dt; if (G.timeAcc >= 1) { G.timeAcc -= 1; G.left--; if (G.left <= 0) { G.left = 0; die('time'); } }
-    updatePlats(dt); updatePlayer(dt); checkKidStar(); if (G.state === 'play') { updateEnemies(dt); updateItems(dt); collectCoins(); checkpoints(); updateRain(dt); updateBars(dt); updateArena(dt); }
+    updatePlats(dt); updatePlayer(dt); if (G.state === 'play') { updateEnemies(dt); updateItems(dt); collectCoins(); checkpoints(); updateRain(dt); updateBars(dt); updateArena(dt); }
     if (G.arena) { const A = G.L.arena, B = G.boss, pc = G.P.x + G.P.w / 2; let want = pc - 86; if (B && !B.gone) { const bc = B.x + B.w / 2, d = Math.abs(bc - pc); want = d < 150 ? (bc + pc) / 2 - VW / 2 : (pc < bc ? pc - 52 : pc - VW + 52); } want = clamp(want, A.x0, A.x1 - VW); G.cam += (want - G.cam) * Math.min(1, dt * 5); } else { const tx = G.P.x - CAMX; if (tx > G.cam) G.cam = tx; }
     G.cam = clamp(G.cam, 0, COLS * TS - VW);
     if (!G.arena && G.P.x < G.cam) { G.P.x = G.cam; if (G.P.vx < 0) G.P.vx = 0; }
@@ -913,7 +915,7 @@ function swipeJump(p) { if (G.state !== 'play' || G.paused) return; initAudio();
 const TP = { id: null, ax: 0, t0: 0, moved: false, h: [] }, tpEl = $('#tp'), tpR = tpEl.querySelector('.r'), tpD = tpEl.querySelector('.d'), DEAD = 10, RUNX = 46, FOLLOW = 90;
 function tpPos(e) { const r = stage.getBoundingClientRect(); tpR.style.left = (TP.ax - r.left) + 'px'; tpR.style.top = (TP.ay - r.top) + 'px'; tpD.style.left = (e.clientX - r.left) + 'px'; tpD.style.top = (e.clientY - r.top) + 'px'; }
 function tpEnd(tap) { if (TP.id === null) return; if (tap && !TP.moved && performance.now() - TP.t0 < 260) swipeJump(0.5); TP.id = null; inp.left = inp.right = inp.run = false; tpEl.classList.add('hidden'); }
-stage.addEventListener('pointerdown', e => { if (e.target.closest('#top,#ov,#title') || TP.id !== null) return; initAudio(); try { stage.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } TP.id = e.pointerId; TP.ax = e.clientX; TP.ay = e.clientY; TP.t0 = performance.now(); TP.moved = false; TP.h = [{ t: TP.t0, y: e.clientY }]; tpEl.classList.remove('hidden'); tpPos(e); e.preventDefault(); });
+stage.addEventListener('pointerdown', e => { if (e.target.closest('#top,#ov,#title')) return; if (kidTap(e)) return; if (TP.id !== null) return; initAudio(); try { stage.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } TP.id = e.pointerId; TP.ax = e.clientX; TP.ay = e.clientY; TP.t0 = performance.now(); TP.moved = false; TP.h = [{ t: TP.t0, y: e.clientY }]; tpEl.classList.remove('hidden'); tpPos(e); e.preventDefault(); });
 stage.addEventListener('pointermove', e => {
   if (e.pointerId !== TP.id) return; const now = performance.now(), dx = e.clientX - TP.ax;
   if (Math.abs(dx) > FOLLOW) TP.ax = e.clientX - Math.sign(dx) * FOLLOW;   // 基準が指についてくる → すぐ逆向きにも動ける
